@@ -39,7 +39,7 @@ import Heading from "../components/Heading.astro";
 </Layout>
 
 <script>
-  import { BookOpen, CircleHelp, Clapperboard, createIcons, FileText, Link, Mic2, Music2 } from "lucide";
+  import { BookOpen, CircleHelp, Clapperboard, createIcons, FileText, Link, Mic2, Music2, Video } from "lucide";
 
   interface LibraryEntry {
     slug: string;
@@ -69,6 +69,7 @@ import Heading from "../components/Heading.astro";
     filme: "Filme",
     podcast: "Podcast",
     livro: "Livro",
+    video: "Video",
     outro: "Outro",
   };
 
@@ -79,6 +80,7 @@ import Heading from "../components/Heading.astro";
     filme: "clapperboard",
     podcast: "mic-2",
     livro: "book-open",
+    video: "video",
     outro: "circle-help",
   };
 
@@ -293,6 +295,7 @@ import Heading from "../components/Heading.astro";
         Clapperboard,
         Mic2,
         BookOpen,
+        Video,
         CircleHelp,
       },
       attrs: {

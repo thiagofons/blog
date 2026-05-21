@@ -12,7 +12,7 @@ const posts = defineCollection({
   }),
 });
 
-const libraryType = z.enum(["link", "artigo", "album", "filme", "podcast", "livro", "outro"]);
+const libraryType = z.enum(["link", "artigo", "album", "filme", "podcast", "livro", "video", "outro"]);
 
 const library = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/library" }),

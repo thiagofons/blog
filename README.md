@@ -91,7 +91,7 @@ import capa from "./capa.jpg";
 ---
 title: "Título do item"
 description: "Por que isso vale a pena"
-type: "link" # link | artigo | album | filme | podcast | livro | outro
+type: "link" # link | artigo | album | filme | podcast | livro | video | outro
 url: "https://exemplo.com" # opcional
 coverImage: "/images/minha-capa.jpg" # opcional: asset interno ou URL externa
 creator: "Autor/Banda/Diretor" # opcional
@@ -107,6 +107,7 @@ Notas opcionais.
 
 3. Para manter privado, use `draft: true`.
 4. Os itens publicados aparecem em `/biblioteca` com filtros por tipo e tags.
+5. Em itens `video`, se `coverImage` não for informado e houver `url`, o sistema tenta usar `og:image`/`twitter:image` da página como thumbnail.
 
 ## Navbar
 
