@@ -29,7 +29,7 @@ npm run preview
 ## Estrutura de conteúdo
 
 - `src/content/posts/`: posts principais (um diretório por post)
-- `src/content/library/`: biblioteca multimídia
+- `src/content/library/`: biblioteca multimídia (com subpastas por tipo)
 - `src/content.config.ts`: schemas das coleções
 
 ## Como escrever um post
@@ -84,6 +84,7 @@ import capa from "./capa.jpg";
 ## Como criar um item na biblioteca
 
 1. Crie um arquivo `.md` ou `.mdx` em `src/content/library/`.
+   - Exemplo de organização: `src/content/library/link/`, `src/content/library/filme/`, `src/content/library/livro/`.
 2. Use este frontmatter:
 
 ```md
