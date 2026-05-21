@@ -19,7 +19,7 @@ const library = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    type: libraryType.default("link"),
+    type: libraryType.optional(),
     url: z.string().url().optional(),
     coverImage: z.string().optional(),
     creator: z.string().optional(),
