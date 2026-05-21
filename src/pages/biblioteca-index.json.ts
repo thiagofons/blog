@@ -12,6 +12,7 @@ export async function GET(_context: APIContext) {
     description: entry.data.description,
     type: entry.data.type,
     url: entry.data.url,
+    coverImage: entry.data.coverImage,
     creator: entry.data.creator,
     status: entry.data.status,
     rating: entry.data.rating,

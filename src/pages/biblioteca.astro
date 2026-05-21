@@ -47,6 +47,7 @@ import Heading from "../components/Heading.astro";
     description: string;
     type: string;
     url?: string;
+    coverImage?: string;
     creator?: string;
     status?: string;
     rating?: number;
@@ -265,17 +266,20 @@ import Heading from "../components/Heading.astro";
       if (entry.rating) meta.push(`${entry.rating}/5`);
 
       const cardInner = `
-        <span class="result-title">${escapeHtml(entry.title)}</span>
-        <span class="result-description">${escapeHtml(entry.description)}</span>
-        <span class="result-meta">${meta.join(" · ")}</span>
-        ${tagsMarkup ? `<span class="result-tags">${tagsMarkup}</span>` : ""}
-        <time class="result-date" datetime="${escapeHtml(entry.date)}">${formatDate(entry.date)}</time>
+        ${entry.coverImage ? `<img class="result-cover" src="${escapeHtml(entry.coverImage)}" alt="Capa de ${escapeHtml(entry.title)}" loading="lazy" decoding="async" />` : ""}
+        <div class="result-body">
+          <span class="result-title">${escapeHtml(entry.title)}</span>
+          <span class="result-description">${escapeHtml(entry.description)}</span>
+          <span class="result-meta">${meta.join(" · ")}</span>
+          ${tagsMarkup ? `<span class="result-tags">${tagsMarkup}</span>` : ""}
+          <time class="result-date" datetime="${escapeHtml(entry.date)}">${formatDate(entry.date)}</time>
+        </div>
       `;
 
       if (entry.url) {
-        li.innerHTML = `<a href="${escapeHtml(entry.url)}" target="_blank" rel="noopener noreferrer">${cardInner}</a>`;
+        li.innerHTML = `<a class="result-card" href="${escapeHtml(entry.url)}" target="_blank" rel="noopener noreferrer">${cardInner}</a>`;
       } else {
-        li.innerHTML = `<article>${cardInner}</article>`;
+        li.innerHTML = `<article class="result-card">${cardInner}</article>`;
       }
 
       resultsList.appendChild(li);
@@ -432,14 +436,33 @@ import Heading from "../components/Heading.astro";
   :global(.links-result-item a),
   :global(.links-result-item article) {
     display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
     text-decoration: none;
     padding: var(--space-md) 0;
   }
 
   :global(.links-result-item a:hover .result-title) {
     color: var(--color-text-secondary);
+  }
+
+  :global(.result-card) {
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  :global(.result-cover) {
+    width: 92px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    flex: 0 0 auto;
+  }
+
+  :global(.result-body) {
+    min-width: 0;
+    display: grid;
+    gap: 0.22rem;
   }
 
   :global(.result-title) {
@@ -511,6 +534,11 @@ import Heading from "../components/Heading.astro";
 
     .tags-title {
       margin-top: var(--space-md);
+    }
+
+    :global(.result-cover) {
+      width: 76px;
+      height: 106px;
     }
   }
 </style>

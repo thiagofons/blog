@@ -21,6 +21,7 @@ const library = defineCollection({
     description: z.string(),
     type: libraryType.default("link"),
     url: z.string().url().optional(),
+    coverImage: z.string().optional(),
     creator: z.string().optional(),
     status: z.enum(["consumindo", "concluido", "revisitar"]).optional(),
     rating: z.number().min(1).max(5).optional(),

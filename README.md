@@ -92,6 +92,7 @@ title: "Título do item"
 description: "Por que isso vale a pena"
 type: "link" # link | artigo | album | filme | podcast | livro | outro
 url: "https://exemplo.com" # opcional
+coverImage: "/images/minha-capa.jpg" # opcional: asset interno ou URL externa
 creator: "Autor/Banda/Diretor" # opcional
 status: "concluido" # opcional: consumindo | concluido | revisitar
 rating: 4 # opcional (1-5)

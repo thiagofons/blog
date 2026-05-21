@@ -13,12 +13,12 @@ const posts = allPosts.slice(0, PAGE_SIZE);
 const totalPages = Math.ceil(allPosts.length / PAGE_SIZE);
 ---
 
-<Layout title="Thiago Fonseca" description="Reflexões de um engenheiro de software em formação.">
+<Layout title="Thiago Fonseca" description="Um espaço pessoal sobre tecnologia, repertório cultural e o que estou vivendo.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Thiago Fonseca",
-    "description": "Reflexões de um engenheiro de software em formação.",
+    "description": "Um espaço pessoal sobre tecnologia, repertório cultural e o que estou vivendo.",
     "url": Astro.site?.href,
     "inLanguage": "pt-BR",
     "potentialAction": {
@@ -30,7 +30,7 @@ const totalPages = Math.ceil(allPosts.length / PAGE_SIZE);
   <section class="home">
     <header class="home-header">
       <Heading as="h1">Thiago Fonseca</Heading>
-      <p class="home-tagline">Reflexões de um engenheiro de software em formação.</p>
+      <p class="home-tagline">Um espaço pessoal sobre tecnologia, repertório cultural e o que estou vivendo.</p>
     </header>
 
     {posts.length === 0 ? (
