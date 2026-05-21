@@ -2,15 +2,19 @@ import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
 
 export async function GET(_context: APIContext) {
-  const links = (await getCollection("links"))
+  const library = (await getCollection("library"))
     .filter((entry) => !entry.data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-  const index = links.map((entry) => ({
+  const index = library.map((entry) => ({
     slug: entry.id,
     title: entry.data.title,
     description: entry.data.description,
+    type: entry.data.type,
     url: entry.data.url,
+    creator: entry.data.creator,
+    status: entry.data.status,
+    rating: entry.data.rating,
     date: entry.data.date.toISOString(),
     tags: entry.data.tags ?? [],
     body: (entry.body ?? "")

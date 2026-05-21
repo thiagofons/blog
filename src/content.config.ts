@@ -8,19 +8,27 @@ const posts = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    libraryRefs: z.array(z.string()).default([]),
   }),
 });
 
-const links = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/links" }),
+const libraryType = z.enum(["link", "artigo", "album", "filme", "podcast", "livro", "outro"]);
+
+const library = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/library" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    url: z.string().url(),
+    type: libraryType.default("link"),
+    url: z.string().url().optional(),
+    creator: z.string().optional(),
+    status: z.enum(["consumindo", "concluido", "revisitar"]).optional(),
+    rating: z.number().min(1).max(5).optional(),
+    relatedPosts: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { posts, links };
+export const collections = { posts, library };

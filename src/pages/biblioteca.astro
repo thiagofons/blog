@@ -1,0 +1,516 @@
+---
+import Layout from "../components/Layout.astro";
+import Heading from "../components/Heading.astro";
+---
+
+<Layout title="Biblioteca — Thiago Fonseca" description="Arquivo do que tenho consumido: links, artigos, álbuns, filmes e mais.">
+  <section class="links-page">
+    <header class="links-header">
+      <Heading as="h1">Biblioteca</Heading>
+      <p class="links-subtitle">Registro curado do que venho consumindo em diferentes mídias.</p>
+    </header>
+
+    <div class="links-grid">
+      <aside class="links-tags">
+        <h2>Tipos</h2>
+        <ul id="types-list" class="tags-list"></ul>
+
+        <h2 class="tags-title">Tags</h2>
+        <ul id="tags-list" class="tags-list"></ul>
+      </aside>
+
+      <div class="links-main">
+        <div class="links-input-wrap">
+          <input
+            type="text"
+            id="links-input"
+            placeholder="Buscar na biblioteca..."
+            autocomplete="off"
+            autofocus
+          />
+        </div>
+
+        <ul id="links-results" class="links-results"></ul>
+        <p id="links-empty" class="links-empty" hidden>Nenhum item encontrado.</p>
+        <p id="links-no-items" class="links-empty" hidden>Ainda não existem itens publicados.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { BookOpen, CircleHelp, Clapperboard, createIcons, FileText, Link, Mic2, Music2 } from "lucide";
+
+  interface LibraryEntry {
+    slug: string;
+    title: string;
+    description: string;
+    type: string;
+    url?: string;
+    creator?: string;
+    status?: string;
+    rating?: number;
+    date: string;
+    tags: string[];
+    body: string;
+  }
+
+  interface Bucket {
+    key: string;
+    label: string;
+    count: number;
+  }
+
+  const TYPE_LABELS: Record<string, string> = {
+    link: "Link",
+    artigo: "Artigo",
+    album: "Album",
+    filme: "Filme",
+    podcast: "Podcast",
+    livro: "Livro",
+    outro: "Outro",
+  };
+
+  const TYPE_ICONS: Record<string, string> = {
+    link: "link",
+    artigo: "file-text",
+    album: "music-2",
+    filme: "clapperboard",
+    podcast: "mic-2",
+    livro: "book-open",
+    outro: "circle-help",
+  };
+
+  let index: LibraryEntry[] = [];
+  let loaded = false;
+  let selectedTag: string | null = null;
+  let selectedType: string | null = null;
+
+  const input = document.getElementById("links-input") as HTMLInputElement;
+  const resultsList = document.getElementById("links-results") as HTMLUListElement;
+  const emptyMsg = document.getElementById("links-empty") as HTMLParagraphElement;
+  const noItemsMsg = document.getElementById("links-no-items") as HTMLParagraphElement;
+  const tagsList = document.getElementById("tags-list") as HTMLUListElement;
+  const typesList = document.getElementById("types-list") as HTMLUListElement;
+
+  async function loadIndex(): Promise<void> {
+    if (loaded) return;
+    const res = await fetch("/biblioteca-index.json");
+    index = await res.json();
+    loaded = true;
+  }
+
+  function normalizeText(value: string): string {
+    return value.trim().toLowerCase();
+  }
+
+  function getTagBuckets(entries: LibraryEntry[]): Bucket[] {
+    const counts = new Map<string, { label: string; count: number }>();
+
+    for (const entry of entries) {
+      for (const tag of entry.tags ?? []) {
+        const key = normalizeText(tag);
+        if (!key) continue;
+        const existing = counts.get(key);
+        if (existing) existing.count += 1;
+        else counts.set(key, { label: tag.trim(), count: 1 });
+      }
+    }
+
+    return [...counts.entries()]
+      .map(([key, value]) => ({ key, label: value.label, count: value.count }))
+      .sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.label.localeCompare(b.label, "pt-BR");
+      });
+  }
+
+  function getTypeBuckets(entries: LibraryEntry[]): Bucket[] {
+    const counts = new Map<string, number>();
+    for (const entry of entries) {
+      const key = normalizeText(entry.type || "outro");
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    return [...counts.entries()]
+      .map(([key, count]) => ({ key, label: TYPE_LABELS[key] ?? key, count }))
+      .sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.label.localeCompare(b.label, "pt-BR");
+      });
+  }
+
+  function buildQuery(query: string): LibraryEntry[] {
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+    return index.filter((entry) => {
+      const haystack = `${entry.title} ${entry.description} ${entry.body} ${entry.type} ${entry.creator ?? ""} ${(entry.tags ?? []).join(" ")}`
+        .toLowerCase();
+      const textMatch = terms.length === 0 || terms.every((term) => haystack.includes(term));
+      const tagMatch = !selectedTag || (entry.tags ?? []).some((tag) => normalizeText(tag) === selectedTag);
+      const typeMatch = !selectedType || normalizeText(entry.type || "outro") === selectedType;
+      return textMatch && tagMatch && typeMatch;
+    });
+  }
+
+  function formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString("pt-BR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  }
+
+  function escapeHtml(str: string): string {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function updateUrlState(query: string): void {
+    const params = new URLSearchParams(window.location.search);
+    if (query.trim()) params.set("q", query.trim());
+    else params.delete("q");
+
+    if (selectedTag) params.set("tag", selectedTag);
+    else params.delete("tag");
+
+    if (selectedType) params.set("tipo", selectedType);
+    else params.delete("tipo");
+
+    const next = params.toString();
+    const nextUrl = next ? `/biblioteca?${next}` : "/biblioteca";
+    window.history.replaceState({}, "", nextUrl);
+  }
+
+  function renderBucketList(
+    list: HTMLUListElement,
+    allLabel: string,
+    buckets: Bucket[],
+    selected: string | null,
+    onSelect: (key: string | null) => void
+  ): void {
+    list.innerHTML = "";
+
+    const allLi = document.createElement("li");
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = `tag-btn ${selected === null ? "active" : ""}`;
+    allBtn.textContent = `${allLabel} (${index.length})`;
+    allBtn.addEventListener("click", () => {
+      onSelect(null);
+      render(input.value);
+    });
+    allLi.appendChild(allBtn);
+    list.appendChild(allLi);
+
+    for (const bucket of buckets) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tag-btn ${selected === bucket.key ? "active" : ""}`;
+      btn.textContent = `${bucket.label} (${bucket.count})`;
+      btn.addEventListener("click", () => {
+        onSelect(selected === bucket.key ? null : bucket.key);
+        render(input.value);
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    }
+  }
+
+  function render(query: string): void {
+    renderBucketList(typesList, "Todos", getTypeBuckets(index), selectedType, (key) => {
+      selectedType = key;
+    });
+
+    renderBucketList(tagsList, "Todas", getTagBuckets(index), selectedTag, (key) => {
+      selectedTag = key;
+    });
+
+    resultsList.innerHTML = "";
+    noItemsMsg.hidden = index.length !== 0;
+
+    if (index.length === 0) {
+      emptyMsg.hidden = true;
+      return;
+    }
+
+    const results = buildQuery(query);
+    updateUrlState(query);
+
+    if (results.length === 0) {
+      emptyMsg.hidden = false;
+      return;
+    }
+
+    emptyMsg.hidden = true;
+
+    for (const entry of results) {
+      const li = document.createElement("li");
+      li.className = "links-result-item";
+
+      const tagsMarkup = (entry.tags ?? [])
+        .map((tag) => `<span class="result-tag">${escapeHtml(tag)}</span>`)
+        .join("");
+
+      const typeLabel = TYPE_LABELS[normalizeText(entry.type || "outro")] ?? entry.type;
+      const typeIcon = TYPE_ICONS[normalizeText(entry.type || "outro")] ?? "circle-help";
+      const meta: string[] = [
+        `<span class="result-type"><i data-lucide="${escapeHtml(typeIcon)}" aria-hidden="true"></i>${escapeHtml(typeLabel)}</span>`,
+      ];
+      if (entry.creator) meta.push(entry.creator);
+      if (entry.status) meta.push(entry.status);
+      if (entry.rating) meta.push(`${entry.rating}/5`);
+
+      const cardInner = `
+        <span class="result-title">${escapeHtml(entry.title)}</span>
+        <span class="result-description">${escapeHtml(entry.description)}</span>
+        <span class="result-meta">${meta.join(" · ")}</span>
+        ${tagsMarkup ? `<span class="result-tags">${tagsMarkup}</span>` : ""}
+        <time class="result-date" datetime="${escapeHtml(entry.date)}">${formatDate(entry.date)}</time>
+      `;
+
+      if (entry.url) {
+        li.innerHTML = `<a href="${escapeHtml(entry.url)}" target="_blank" rel="noopener noreferrer">${cardInner}</a>`;
+      } else {
+        li.innerHTML = `<article>${cardInner}</article>`;
+      }
+
+      resultsList.appendChild(li);
+    }
+
+    createIcons({
+      icons: {
+        Link,
+        FileText,
+        Music2,
+        Clapperboard,
+        Mic2,
+        BookOpen,
+        CircleHelp,
+      },
+      attrs: {
+        width: "14",
+        height: "14",
+        "stroke-width": "1.8",
+      },
+    });
+  }
+
+  let debounceTimer: ReturnType<typeof setTimeout>;
+
+  input.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      render(input.value);
+    }, 180);
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initialQuery = params.get("q") ?? "";
+  const initialTag = params.get("tag");
+  const initialType = params.get("tipo");
+
+  loadIndex().then(() => {
+    if (initialTag) selectedTag = normalizeText(initialTag);
+    if (initialType) selectedType = normalizeText(initialType);
+    input.value = initialQuery;
+    render(initialQuery);
+  });
+</script>
+
+<style>
+  .links-page {
+    max-width: var(--width-content);
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .links-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .links-subtitle {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+  }
+
+  .links-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .links-tags h2 {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: var(--space-sm);
+  }
+
+  .tags-title {
+    margin-top: var(--space-lg);
+  }
+
+  .tags-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  :global(.tag-btn) {
+    border: 1px solid var(--color-border);
+    background: var(--color-pill-bg);
+    text-align: left;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  :global(.tag-btn:hover) {
+    color: var(--color-text);
+    border-color: color-mix(in srgb, var(--color-border) 65%, #b9b3a5 35%);
+    background: #ece4d3;
+  }
+
+  :global(.tag-btn.active) {
+    color: var(--color-bg);
+    border-color: var(--color-text);
+    background: var(--color-text);
+  }
+
+  .links-input-wrap {
+    margin-bottom: var(--space-lg);
+  }
+
+  #links-input {
+    width: 100%;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  #links-input:focus {
+    border-color: var(--color-text-tertiary);
+  }
+
+  :global(.links-results) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  :global(.links-result-item) {
+    border-top: 1px solid var(--color-border);
+  }
+
+  :global(.links-result-item:first-child) {
+    border-top: none;
+  }
+
+  :global(.links-result-item a),
+  :global(.links-result-item article) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    text-decoration: none;
+    padding: var(--space-md) 0;
+  }
+
+  :global(.links-result-item a:hover .result-title) {
+    color: var(--color-text-secondary);
+  }
+
+  :global(.result-title) {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--color-text);
+  }
+
+  :global(.result-description) {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  :global(.result-meta) {
+    color: var(--color-text-tertiary);
+    font-size: 0.82rem;
+  }
+
+  :global(.result-type) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
+
+  :global(.result-type svg) {
+    color: var(--color-text-tertiary);
+    flex: 0 0 auto;
+  }
+
+  :global(.result-tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+  }
+
+  :global(.result-tag) {
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.15rem 0.55rem;
+    background: var(--color-pill-bg);
+  }
+
+  :global(.result-date) {
+    color: var(--color-text-tertiary);
+    font-size: 0.78rem;
+    margin-top: 0.15rem;
+  }
+
+  .links-empty {
+    color: var(--color-text-secondary);
+    margin-top: var(--space-sm);
+  }
+
+  @media (max-width: 900px) {
+    .links-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+    }
+
+    .tags-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .tags-title {
+      margin-top: var(--space-md);
+    }
+  }
+</style>

@@ -3,7 +3,7 @@
 Blog estático em Astro com dois fluxos de conteúdo:
 
 - `posts`: artigos autorais publicados em `/` e `/artigos/...`
-- `links`: links salvos/referências publicados em `/links`
+- `library`: biblioteca pessoal com diferentes mídias em `/biblioteca`
 
 ## Requisitos
 
@@ -29,7 +29,7 @@ npm run preview
 ## Estrutura de conteúdo
 
 - `src/content/posts/`: posts principais (um diretório por post)
-- `src/content/links/`: links salvos
+- `src/content/library/`: biblioteca multimídia
 - `src/content.config.ts`: schemas das coleções
 
 ## Como escrever um post
@@ -44,6 +44,7 @@ title: "Título do post"
 description: "Resumo curto"
 date: 2026-05-10
 draft: false
+libraryRefs: ["slug-do-item-na-biblioteca"]
 ---
 
 Conteúdo do post...
@@ -51,6 +52,7 @@ Conteúdo do post...
 
 4. Para rascunho não publicado, use `draft: true`.
 5. O post publicado aparece na home, paginação, busca, RSS e página individual em `/artigos/<slug>`.
+6. `libraryRefs` é opcional e cria a seção "Na minha biblioteca" no fim do artigo.
 
 ### Padrão recomendado por post
 
@@ -79,32 +81,37 @@ import capa from "./capa.jpg";
 ![Capa do post](capa.src)
 ```
 
-## Como criar um link salvo
+## Como criar um item na biblioteca
 
-1. Crie um arquivo `.md` ou `.mdx` em `src/content/links/`.
+1. Crie um arquivo `.md` ou `.mdx` em `src/content/library/`.
 2. Use este frontmatter:
 
 ```md
 ---
-title: "Título da referência"
-description: "Por que esse link é relevante"
-url: "https://exemplo.com/artigo"
+title: "Título do item"
+description: "Por que isso vale a pena"
+type: "link" # link | artigo | album | filme | podcast | livro | outro
+url: "https://exemplo.com" # opcional
+creator: "Autor/Banda/Diretor" # opcional
+status: "concluido" # opcional: consumindo | concluido | revisitar
+rating: 4 # opcional (1-5)
+tags: ["tema", "formato"]
 date: 2026-05-10
 draft: false
 ---
 
-Notas opcionais sobre o link.
+Notas opcionais.
 ```
 
 3. Para manter privado, use `draft: true`.
-4. Os links publicados aparecem em `/links` e não se misturam com os posts autorais.
+4. Os itens publicados aparecem em `/biblioteca` com filtros por tipo e tags.
 
 ## Navbar
 
 A navegação principal inclui:
 
 - `Busca` (`/busca`)
-- `Links` (`/links`)
+- `Biblioteca` (`/biblioteca`)
 - `Sobre` (`/sobre`)
 - `RSS` (`/rss.xml`)
 
@@ -112,4 +119,4 @@ A navegação principal inclui:
 
 - Use slugs curtos e descritivos para diretórios de posts.
 - `date` deve estar em formato `YYYY-MM-DD`.
-- Em links externos, a página `/links` já abre em nova aba por padrão.
+- Itens com `url` na biblioteca abrem em nova aba.

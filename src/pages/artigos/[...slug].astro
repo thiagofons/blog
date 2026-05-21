@@ -1,6 +1,7 @@
 ---
 import Layout from "../../components/Layout.astro";
 import Article from "../../components/Article.astro";
+import Heading from "../../components/Heading.astro";
 import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -16,6 +17,11 @@ const { Content } = await render(post);
 
 const postUrl = new URL(`/artigos/${post.id}`, Astro.site).href;
 const ogImage = new URL(`/og/artigos/${post.id}.png`, Astro.site).href;
+
+const relatedLibraryIds = post.data.libraryRefs ?? [];
+const relatedLibrary = (await getCollection("library"))
+  .filter((entry) => !entry.data.draft && relatedLibraryIds.includes(entry.id))
+  .sort((a, b) => relatedLibraryIds.indexOf(a.id) - relatedLibraryIds.indexOf(b.id));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -51,5 +57,67 @@ const jsonLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <Article title={post.data.title} date={post.data.date} description={post.data.description}>
     <Content />
+
+    {
+      relatedLibrary.length > 0 && (
+        <section class="related-library">
+          <Heading as="h2">Na minha biblioteca</Heading>
+          <ul>
+            {relatedLibrary.map((entry) => (
+              <li>
+                {entry.data.url ? (
+                  <a href={entry.data.url} target="_blank" rel="noopener noreferrer">
+                    {entry.data.title}
+                  </a>
+                ) : (
+                  <span>{entry.data.title}</span>
+                )}
+                <p>{entry.data.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </Article>
 </Layout>
+
+<style>
+  .related-library {
+    margin-top: 2.2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .related-library ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.8rem 0 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .related-library li {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .related-library a,
+  .related-library span {
+    font-family: var(--font-heading);
+    font-size: 0.98rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .related-library a:hover {
+    color: var(--color-text-secondary);
+  }
+
+  .related-library p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+</style>
