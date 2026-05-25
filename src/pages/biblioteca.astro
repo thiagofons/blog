@@ -39,7 +39,7 @@ import Heading from "../components/Heading.astro";
 </Layout>
 
 <script>
-  import { BookOpen, CircleHelp, Clapperboard, createIcons, FileText, Link, Mic2, Music2, ScrollText, Video } from "lucide";
+  import { BookOpen, CircleHelp, Clapperboard, createIcons, Disc3, FileText, Link, Mic2, ScrollText, Video } from "lucide";
 
   interface LibraryEntry {
     slug: string;
@@ -77,7 +77,7 @@ import Heading from "../components/Heading.astro";
   const TYPE_ICONS: Record<string, string> = {
     link: "link",
     artigo: "file-text",
-    album: "music-2",
+    album: "disc-3",
     filme: "clapperboard",
     podcast: "mic-2",
     livro: "book-open",
@@ -265,12 +265,13 @@ import Heading from "../components/Heading.astro";
       const meta: string[] = [
         `<span class="result-type"><i data-lucide="${escapeHtml(typeIcon)}" aria-hidden="true"></i>${escapeHtml(typeLabel)}</span>`,
       ];
+      const isAlbum = normalizeText(entry.type || "outro") === "album";
       if (entry.creator) meta.push(entry.creator);
       if (entry.status) meta.push(entry.status);
       if (entry.rating) meta.push(`${entry.rating}/5`);
 
       const cardInner = `
-        ${entry.coverImage ? `<img class="result-cover" src="${escapeHtml(entry.coverImage)}" alt="Capa de ${escapeHtml(entry.title)}" loading="lazy" decoding="async" />` : ""}
+        ${entry.coverImage ? `<img class="result-cover${isAlbum ? " result-cover--square" : ""}" src="${escapeHtml(entry.coverImage)}" alt="Capa de ${escapeHtml(entry.title)}" loading="lazy" decoding="async" />` : ""}
         <div class="result-body">
           <span class="result-title">${escapeHtml(entry.title)}</span>
           <span class="result-description">${escapeHtml(entry.description)}</span>
@@ -293,7 +294,7 @@ import Heading from "../components/Heading.astro";
       icons: {
         Link,
         FileText,
-        Music2,
+        Disc3,
         Clapperboard,
         Mic2,
         BookOpen,
@@ -465,6 +466,11 @@ import Heading from "../components/Heading.astro";
     flex: 0 0 auto;
   }
 
+  :global(.result-cover--square) {
+    width: 92px;
+    height: 92px;
+  }
+
   :global(.result-body) {
     min-width: 0;
     display: grid;
@@ -545,6 +551,11 @@ import Heading from "../components/Heading.astro";
     :global(.result-cover) {
       width: 76px;
       height: 106px;
+    }
+
+    :global(.result-cover--square) {
+      width: 76px;
+      height: 76px;
     }
   }
 </style>

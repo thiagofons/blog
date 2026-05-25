@@ -112,7 +112,7 @@ export async function GET(_context: APIContext) {
       const inferredType = folderType && VALID_LIBRARY_TYPES.has(folderType) ? folderType : "link";
       const type = entry.data.type ?? inferredType;
 
-      let coverImage = entry.data.coverImage;
+      let coverImage = entry.data.coverUrl ?? entry.data.coverImage;
       if (!coverImage && type === "video" && entry.data.url) {
         coverImage = await resolveVideoCoverFromUrl(entry.data.url);
       }
