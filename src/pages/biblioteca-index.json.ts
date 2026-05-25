@@ -1,7 +1,7 @@
 import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
 
-const VALID_LIBRARY_TYPES = new Set(["link", "artigo", "album", "filme", "podcast", "livro", "video", "outro"]);
+const VALID_LIBRARY_TYPES = new Set(["link", "artigo", "album", "filme", "podcast", "livro", "video", "wiki", "outro"]);
 
 function extractYouTubeId(rawUrl: string): string | undefined {
   try {
