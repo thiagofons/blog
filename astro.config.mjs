@@ -6,6 +6,10 @@ export default defineConfig({
   site: "https://thiagofons.com",
   integrations: [mdx(), sitemap()],
   markdown: {
+    remarkRehype: {
+      footnoteLabel: "Referências",
+      footnoteBackLabel: "Voltar ao conteúdo",
+    },
     shikiConfig: {
       theme: "github-light",
     },
