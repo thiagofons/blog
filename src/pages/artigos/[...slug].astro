@@ -1,8 +1,8 @@
 ---
-import Layout from "../../components/Layout.astro";
+import { getCollection, render } from "astro:content";
 import Article from "../../components/Article.astro";
 import Heading from "../../components/Heading.astro";
-import { getCollection, render } from "astro:content";
+import Layout from "../../components/Layout.astro";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("posts")).filter((post) => !post.data.draft);
