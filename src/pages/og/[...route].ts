@@ -136,10 +136,10 @@ export const { getStaticPaths, GET } = await OGImageRoute({
             fit: "fill" as const,
             position: "center" as const,
           },
-          // Empurra o bloco de texto para a parte inferior do card
+          // Reduzido de 220 para 120 para evitar o corte da descrição na base
           logo: {
             path: layoutSpacerPath,
-            size: [1, 220] as [number, number],
+            size: [1, 120] as [number, number],
           },
         }
       : {
@@ -153,14 +153,14 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     font: {
       title: {
         color: page.coverImage ? [255, 255, 255] : [31, 31, 26],
-        size: page.coverImage ? 58 : 70,
-        lineHeight: 1.18,
+        size: page.coverImage ? 56 : 70,
+        lineHeight: 1.15,
         families: ["Lexend"],
       },
       description: {
         color: page.coverImage ? [215, 215, 215] : [86, 86, 79],
         size: page.coverImage ? 26 : 34,
-        lineHeight: 1.4,
+        lineHeight: 1.35,
         families: ["Source Serif 4"],
       },
     },
